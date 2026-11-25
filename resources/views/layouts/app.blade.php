@@ -4,18 +4,22 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $pageTitle ?? 'TSMS' }} — Tanzania School Management System</title>
+    <title>{{ $pageTitle ?? 'SchoolMentor' }} &mdash; Tanzania School Management System</title>
+
+    {{-- Typography: Modern Inter --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Inter:wght@300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
     @vite(['resources/css/app.css'])
     @livewireStyles
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-background text-foreground" x-data="{ sidebarOpen: false }">
-    <div x-show="sidebarOpen" x-cloak class="fixed inset-0 z-40 bg-chalkboard/50 backdrop-blur-sm lg:hidden" @click="sidebarOpen = false"></div>
+<body class="font-sans antialiased bg-[#F5F5F8] text-[#252633]" x-data="{ sidebarOpen: false }">
+    {{-- Mobile Sidebar Backdrop --}}
+    <div x-show="sidebarOpen" x-cloak class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden" @click="sidebarOpen = false"></div>
 
     @php
         $user = auth()->user();
@@ -77,16 +81,18 @@
 
     @include('layouts._sidebar')
 
-    <div class="lg:pl-64">
+    <div class="lg:pl-64 flex min-h-screen flex-col">
         @include('layouts._topbar')
 
-        <main class="p-4 sm:p-6">
+        <main class="flex-1 p-4 sm:p-6 lg:p-8">
             @if(isset($pageTitle))
-                <div class="mb-6">
-                    <h1 class="font-display text-2xl font-semibold text-foreground">{{ $pageTitle }}</h1>
-                    @if(isset($pageSubtitle))
-                        <p class="mt-1 text-sm text-muted-foreground">{{ $pageSubtitle }}</p>
-                    @endif
+                <div class="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-[#252633]">{{ $pageTitle }}</h1>
+                        @if(isset($pageSubtitle))
+                            <p class="text-sm text-[#858795]">{{ $pageSubtitle }}</p>
+                        @endif
+                    </div>
                 </div>
             @endif
 
