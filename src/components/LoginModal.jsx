@@ -1,7 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const DEMO_ACCOUNTS = [
+  { role: "Super Admin", email: "admin@tsms.co.tz", desc: "Head of School" },
+  { role: "Teacher", email: "teacher@tsms.co.tz", desc: "Form 3 Master" },
+  { role: "Accountant", email: "bursar@tsms.co.tz", desc: "Fee Manager" },
+  { role: "Parent", email: "parent@tsms.co.tz", desc: "Guardian" },
+];
 
 export function LoginModal({ open, onClose }) {
   const ref = useRef(null);
+  const [identity, setIdentity] = useState("");
+  const [password, setPassword] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -15,75 +24,118 @@ export function LoginModal({ open, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-chalkboard/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 grid place-items-center bg-[#20243A]/70 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="login-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-border bg-card p-6 sm:p-8"
-        style={{ boxShadow: "var(--shadow-lift)", animation: "row-in .25s ease-out both" }}
+        className="w-full max-w-md rounded-2xl border border-white/20 bg-white p-6 shadow-2xl sm:p-8"
+        style={{ animation: "row-in .25s ease-out both" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="eyebrow text-teal">Karibu tena</p>
-        <h2 id="login-title" className="mt-1 text-2xl font-semibold text-foreground">
-          Sign in to TSMS
+        <div className="flex items-center justify-between">
+          <span className="inline-block rounded-md bg-[#792B91]/10 px-2.5 py-1 font-mono text-xs font-bold text-[#792B91]">
+            Karibu Tena · TSMS
+          </span>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-1 text-muted-foreground hover:bg-slate-100"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+
+        <h2 id="login-title" className="mt-3 text-2xl font-bold text-[#20243A]">
+          Sign in to your School Portal
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          One login for admins, teachers, bursars, parents and students.
+        <p className="mt-1 text-sm text-muted-foreground">
+          Single authenticated entry for administrators, teachers, bursars, parents, and students.
         </p>
 
-        <form
-          className="mt-6 space-y-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            onClose();
-          }}
-        >
+        {/* Demo Fast Login Pills */}
+        <div className="mt-4 rounded-xl border border-border bg-[#F5F5F8] p-3">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+            Quick Fill Demo Accounts
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {DEMO_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.role}
+                type="button"
+                onClick={() => {
+                  setIdentity(acc.email);
+                  setPassword("password");
+                }}
+                className="rounded-md border border-border bg-white px-2.5 py-1 text-xs font-semibold text-[#20243A] transition hover:border-[#792B91] hover:text-[#792B91]"
+              >
+                {acc.role}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Real form posting to Laravel /login */}
+        <form className="mt-5 space-y-4" action="/login" method="POST">
           <div>
-            <label htmlFor="identity" className="eyebrow text-muted-foreground">
-              Phone or email
+            <label htmlFor="identity" className="block font-mono text-xs uppercase tracking-wider text-[#20243A] font-semibold">
+              Email or Phone Number
             </label>
             <input
               ref={ref}
               id="identity"
               name="identity"
+              type="text"
+              required
               autoComplete="username"
-              placeholder="+255 712 345 678"
-              className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-teal focus:ring-2 focus:ring-ring/30"
+              placeholder="+255 712 345 678 or admin@tsms.co.tz"
+              value={identity}
+              onChange={(e) => setIdentity(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-border bg-[#F5F5F8]/50 px-4 py-2.5 text-sm text-[#20243A] outline-none transition placeholder:text-muted-foreground/60 focus:border-[#792B91] focus:bg-white focus:ring-2 focus:ring-[#792B91]/20"
             />
           </div>
+
           <div>
-            <label htmlFor="password" className="eyebrow text-muted-foreground">
-              Password
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="password" className="block font-mono text-xs uppercase tracking-wider text-[#20243A] font-semibold">
+                Password
+              </label>
+              <a href="/forgot-password" className="text-xs font-semibold text-[#397FD0] hover:underline">
+                Forgot password?
+              </a>
+            </div>
             <input
               id="password"
               name="password"
               type="password"
+              required
               autoComplete="current-password"
               placeholder="••••••••"
-              className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus:border-teal focus:ring-2 focus:ring-ring/30"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-border bg-[#F5F5F8]/50 px-4 py-2.5 text-sm text-[#20243A] outline-none transition placeholder:text-muted-foreground/60 focus:border-[#792B91] focus:bg-white focus:ring-2 focus:ring-[#792B91]/20"
             />
           </div>
+
           <button
             type="submit"
-            className="w-full rounded-md bg-chalkboard px-4 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-chalkboard-soft"
+            className="w-full rounded-xl bg-[#792B91] py-3 text-sm font-bold text-white shadow-lg shadow-[#792B91]/25 transition hover:bg-[#5B1E6F]"
           >
-            Ingia / Sign in
+            Ingia / Sign in to System →
           </button>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-          <p className="font-mono text-[11px] text-muted-foreground">
+        <div className="mt-5 flex items-center justify-between border-t border-border pt-4 text-xs">
+          <p className="text-muted-foreground">
             Huna akaunti?{" "}
-            <a href="/register" className="font-semibold text-clay hover:underline">
-              Jisajili
+            <a href="/register" className="font-bold text-[#792B91] hover:underline">
+              Sajili Shule Yako
             </a>
           </p>
-          <button onClick={onClose} className="text-sm font-medium text-clay hover:underline">
-            Close
+          <button onClick={onClose} className="font-semibold text-muted-foreground hover:text-foreground">
+            Cancel
           </button>
         </div>
       </div>
