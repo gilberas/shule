@@ -9,13 +9,6 @@
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
 @theme inline {
@@ -53,6 +46,15 @@
   --color-gold: var(--gold);
   --color-clay: var(--clay);
   --color-teal: var(--teal);
+
+  /* New TSMS Brand Palette */
+  --color-brand-purple: #792B91;
+  --color-brand-blue: #397FD0;
+  --color-brand-teal: #169F99;
+  --color-brand-coral: #F0523D;
+  --color-brand-navy: #20243A;
+  --color-brand-surface: #F5F5F8;
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -66,11 +68,11 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --font-display: "Plus Jakarta Sans", "Fraunces", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-
 
 :root {
   --radius: 0.5rem;
@@ -84,43 +86,42 @@
   --clay: oklch(0.503 0.129 39);
   --teal: oklch(0.47 0.077 180);
 
-  --background: var(--cream);
-  --foreground: oklch(0.24 0.03 155);
-  --card: oklch(0.985 0.014 92);
-  --card-foreground: oklch(0.24 0.03 155);
-  --popover: oklch(0.985 0.014 92);
-  --popover-foreground: oklch(0.24 0.03 155);
-  --primary: var(--chalkboard);
-  --primary-foreground: oklch(0.97 0.02 92);
-  --secondary: var(--cream-deep);
-  --secondary-foreground: var(--chalkboard);
-  --muted: var(--cream-deep);
-  --muted-foreground: oklch(0.48 0.02 140);
-  --accent: var(--gold);
-  --accent-foreground: oklch(0.24 0.03 155);
-  --destructive: var(--clay);
-  --destructive-foreground: oklch(0.97 0.02 92);
-  --border: oklch(0.87 0.026 88);
-  --input: oklch(0.87 0.026 88);
-  --ring: var(--teal);
-  --chart-1: var(--chalkboard);
-  --chart-2: var(--teal);
-  --chart-3: var(--gold);
-  --chart-4: var(--clay);
-  --chart-5: oklch(0.6 0.06 155);
-  --sidebar: var(--cream-deep);
-  --sidebar-foreground: var(--chalkboard);
-  --sidebar-primary: var(--chalkboard);
-  --sidebar-primary-foreground: oklch(0.97 0.02 92);
-  --sidebar-accent: var(--gold);
-  --sidebar-accent-foreground: oklch(0.24 0.03 155);
-  --sidebar-border: oklch(0.87 0.026 88);
-  --sidebar-ring: var(--teal);
+  --background: #F5F5F8;
+  --foreground: #20243A;
+  --card: #FFFFFF;
+  --card-foreground: #20243A;
+  --popover: #FFFFFF;
+  --popover-foreground: #20243A;
+  --primary: #792B91;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EBF3FC;
+  --secondary-foreground: #397FD0;
+  --muted: #E2E8F0;
+  --muted-foreground: #64748B;
+  --accent: #169F99;
+  --accent-foreground: #FFFFFF;
+  --destructive: #F0523D;
+  --destructive-foreground: #FFFFFF;
+  --border: #E2E8F0;
+  --input: #E2E8F0;
+  --ring: #792B91;
+  --chart-1: #792B91;
+  --chart-2: #397FD0;
+  --chart-3: #169F99;
+  --chart-4: #F0523D;
+  --chart-5: #20243A;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #20243A;
+  --sidebar-primary: #792B91;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #397FD0;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #E2E8F0;
+  --sidebar-ring: #792B91;
 
-  --shadow-paper: 0 1px 0 0 oklch(0.87 0.026 88), 0 14px 40px -22px oklch(0.3 0.045 155 / 0.45);
-  --shadow-lift: 0 24px 60px -28px oklch(0.3 0.045 155 / 0.55);
+  --shadow-paper: 0 1px 0 0 rgba(0,0,0,0.05), 0 14px 40px -22px rgba(32,36,58,0.25);
+  --shadow-lift: 0 24px 60px -28px rgba(32,36,58,0.35);
 }
-
 
 .dark {
   --background: oklch(0.129 0.042 264.695);
@@ -165,29 +166,8 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-  }
-}
-
-@layer base {
-  body {
     font-family: var(--font-sans);
-    font-feature-settings: "cv02", "cv03", "cv11";
   }
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    letter-spacing: -0.02em;
-  }
-}
-
-@utility paper-lines {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 31px,
-    color-mix(in oklab, var(--teal) 16%, transparent) 31px,
-    color-mix(in oklab, var(--teal) 16%, transparent) 32px
-  );
 }
 
 @utility eyebrow {
@@ -195,10 +175,6 @@
   font-size: 0.6875rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-}
-
-@utility rule-gold {
-  background: linear-gradient(90deg, var(--gold), color-mix(in oklab, var(--gold) 10%, transparent));
 }
 
 @keyframes tick-in {
