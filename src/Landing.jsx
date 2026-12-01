@@ -1,739 +1,497 @@
-import { useState } from "react";
-import { RegisterCard } from "./components/RegisterCard";
-import { LoginModal } from "./components/LoginModal";
-import { HeroShowcase } from "./components/HeroShowcase";
-import { NectaCalculator } from "./components/NectaCalculator";
+import { useEffect, useState } from "react";
+import HeroShowcase from "./components/HeroShowcase";
 import { FinanceVisualization } from "./components/FinanceVisualization";
 import { InteractiveMap } from "./components/InteractiveMap";
+import { NectaCalculator } from "./components/NectaCalculator";
+import assembly from "./assets/assembly.webp";
+import classroom from "./assets/classroom.webp";
+import headmistress from "./assets/headmistress.webp";
+import lab from "./assets/lab.webp";
+import "./landing.css";
 
-import heroCampus from "./assets/hero-campus.jpg";
-import classroom from "./assets/classroom.jpg";
-import lab from "./assets/lab.jpg";
-import assembly from "./assets/assembly.jpg";
-import headmistress from "./assets/headmistress.jpg";
-
-const LADDER = [
-  {
-    n: "01",
-    local: "Awali",
-    en: "Pre-Primary",
-    classes: "Baby Class → Pre-Unit",
-    badge: "Early Childhood",
-    body: "Streamlined daily attendance, guardian records, and developmental milestone tracking for the youngest learners.",
-    highlight: "Guardian collection passes",
-  },
-  {
-    n: "02",
-    local: "Msingi",
-    en: "Primary School",
-    classes: "Standard 1 – 7",
-    badge: "PSLE Ready",
-    body: "Subject marks with standard letter grades, automatic class ranking, and termly report cards exported in one click.",
-    highlight: "PSLE mock analytics",
-  },
-  {
-    n: "03",
-    local: "Sekondari",
-    en: "Ordinary Level (O-Level)",
-    classes: "Form 1 – 4",
-    badge: "CSEE Alignment",
-    body: "Continuous Assessment Tests (CATs), terminal exams, and automatic NECTA-standard points with division calculations (Div I to IV & 0).",
-    highlight: "Best 7 subjects algorithm",
-  },
-  {
-    n: "04",
-    local: "Sekondari",
-    en: "Advanced Level (A-Level)",
-    classes: "Form 5 – 6",
-    badge: "ACSEE Combinations",
-    body: "Support for custom combinations (PCM, PCB, CBG, HKL, HGL, ECA), principal pass tallies, and automated university qualification forecasting.",
-    highlight: "Combination-level tracking",
-  },
+const NAV_ITEMS = [
+  { label: "Home", href: "#top", id: "top" },
+  { label: "Features", href: "#features", id: "features" },
+  { label: "Solutions", href: "#roles", id: "roles" },
+  { label: "How it works", href: "#journey", id: "journey" },
+  { label: "About", href: "#about", id: "about" },
+  { label: "Contact", href: "#contact", id: "contact" },
 ];
 
-const MODULE_TABS = [
-  {
-    id: "academics",
-    label: "Academic Management",
-    tag: "Curriculum & Grading",
-    title: "Terms, Streams, Combinations and Automatic Report Cards",
-    body: "Configure the 2026 academic calendar with three terms, define class levels and streams, and assign subject teachers. Mark entry calculates terminal percentages, class positions, and printable PDF report cards instantly.",
-    features: [
-      "3-Term calendar with custom holiday schedules",
-      "Automatic NECTA grading bands & points calculation",
-      "One-click batch PDF report card compilation",
-      "A-Level custom combination mapping per student",
-    ],
-    image: classroom,
-    stat: "100%",
-    statLabel: "NECTA Compliant",
-  },
-  {
-    id: "attendance",
-    label: "Digital Attendance",
-    tag: "Morning Roll Call",
-    title: "Every Morning Register, Synchronized with Guardians",
-    body: "Class teachers mark stream registers in under 60 seconds from smartphones or computers. As soon as roll call closes, absent student guardians receive an automated Swahili or English SMS alert.",
-    features: [
-      "Stream-by-stream rapid roll call interface",
-      "Instant SMS alert to parents for unexcused absence",
-      "Monthly and annual attendance percentage audits",
-      "Integrated health clinic & sick-bay leave notes",
-    ],
-    image: assembly,
-    stat: "< 60s",
-    statLabel: "Class Register Time",
-  },
-  {
-    id: "finance",
-    label: "Fee Collection",
-    tag: "Control Numbers & Banks",
-    title: "Transparent Accounting with Automated Reconciliation",
-    body: "Generate termly fee invoices with unique control numbers. Payments made through M-Pesa, Airtel Money, Tigo Pesa, CRDB, or NMB reconcile automatically into student ledgers without paper receipts.",
-    features: [
-      "Unique 99-series control numbers per invoice",
-      "Instant mobile money (M-Pesa, Airtel, Tigo) push updates",
-      "Bursar fee arrears tracking and SMS reminders",
-      "Direct export of financial audits and revenue statements",
-    ],
-    image: heroCampus,
-    stat: "94%",
-    statLabel: "Average Fee Recovery",
-  },
-  {
-    id: "examination",
-    label: "Examination Board",
-    tag: "Analytics & Ranking",
-    title: "Turn Raw Marks into Institutional Academic Intelligence",
-    body: "From monthly Continuous Assessment Tests (CATs) to zonal mock examinations, evaluate subject teacher performance, pinpoint struggling topics, and benchmark streams against regional standards.",
-    features: [
-      "Subject teacher grade distribution analytics",
-      "Class average and top 10 scholar rankings",
-      "Subject pass rate comparison charts",
-      "Official NECTA registration data export",
-    ],
-    image: lab,
-    stat: "35+",
-    statLabel: "Subjects Supported",
-  },
+const SCHOOL_STAGES = [
+  { number: "01", local: "Awali", level: "Pre-primary", classes: "Early learning" },
+  { number: "02", local: "Msingi", level: "Primary", classes: "Standard 1–7" },
+  { number: "03", local: "Sekondari", level: "Ordinary secondary", classes: "Form 1–4" },
+  { number: "04", local: "Sekondari ya juu", level: "Advanced secondary", classes: "Form 5–6" },
 ];
 
-const ROLES = [
-  {
-    role: "Head of School & Principals",
-    focus: "Institutional Command",
-    desc: "A comprehensive executive dashboard monitoring student headcount, teacher attendance, fee collection velocity, and academic division trends across all classes.",
-    perk: "Complete school oversight at a glance",
-  },
-  {
-    role: "Academic Masters & Teachers",
-    focus: "Instruction & Evaluation",
-    desc: "Effortlessly record marks, generate timetable schedules, track syllabus completion, and print report cards without burning midnight oil on manual calculators.",
-    perk: "Saves 15+ hours per exam cycle",
-  },
-  {
-    role: "Bursars & Accountants",
-    focus: "Financial Governance",
-    desc: "Eliminate fake bank pay-in slips and endless queues. Live mobile money and bank feed reconciliation ensures every single shilling is accounted for.",
-    perk: "Zero reconciliation discrepancy",
-  },
-  {
-    role: "Parents & Guardians",
-    focus: "Direct Transparency",
-    desc: "Receive real-time morning absence alerts on your phone (+255), check termly report cards online, and pay school fees securely using standard mobile money control numbers.",
-    perk: "Real-time peace of mind",
-  },
-];
+function ArrowIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4" fill="none">
+      <path d="M3.75 10h12.5m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
-const TESTIMONIALS = [
-  {
-    quote:
-      "Before TSMS, compiling terminal report cards for 850 students took our teachers three full weeks of manual math. Now, divisions, positions, and printable PDF cards are ready the same afternoon exams conclude.",
-    author: "Mwl. Grace Mchome",
-    role: "Headmistress",
-    institution: "Neema Secondary & Primary School, Dar es Salaam",
-    image: headmistress,
-  },
-  {
-    quote:
-      "The automatic SMS absence notification has transformed our parent partnership. When a student doesn't arrive by 8:00 AM, the parent knows immediately. Attendance rose from 88% to 97% in one term.",
-    author: "Hashim Rashidi",
-    role: "Academic Master",
-    institution: "Meru Science Academy, Arusha",
-    image: null,
-  },
-  {
-    quote:
-      "Tracking fee control numbers through M-Pesa and CRDB directly in the system eliminated unverified paper slips completely. Our bursar's office closed Term 1 with zero unallocated funds.",
-    author: "Flora Mmari",
-    role: "Chief Bursar",
-    institution: "St. Augustine Comprehensive, Mwanza",
-    image: null,
-  },
-];
+function BrandMark({ light = false }) {
+  return (
+    <a href="#top" className={`shule-brand ${light ? "shule-brand-light" : ""}`} aria-label="Shule home">
+      <span className="shule-brand-mark" aria-hidden="true">S</span>
+      <span className="shule-brand-word">shule<span>.</span></span>
+    </a>
+  );
+}
 
-export default function Landing() {
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [activeModule, setActiveModule] = useState(MODULE_TABS[0].id);
+function PhonePreview() {
+  return (
+    <div className="phone-frame" aria-label="Illustrative parent and student portal preview">
+      <div className="phone-speaker" aria-hidden="true" />
+      <div className="phone-screen">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold text-[#792B91]">shule.</span>
+          <span className="text-[10px] text-slate-500">Portal preview</span>
+        </div>
+        <div className="mt-5 rounded-xl bg-[#F5F5F8] p-3">
+          <p className="text-[10px] uppercase tracking-wide text-slate-500">Student record</p>
+          <p className="mt-1 text-sm font-semibold text-[#20243A]">School updates, together</p>
+          <p className="mt-1 text-[11px] text-slate-500">A simple view of the information your school shares.</p>
+        </div>
+        <div className="mt-3 space-y-2">
+          {[
+            ["Academic results", "View shared results"],
+            ["Attendance", "Review attendance records"],
+            ["Fee statement", "See balances and payments"],
+            ["Timetable", "Check the school schedule"],
+          ].map(([title, detail]) => (
+            <div key={title} className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2.5">
+              <div>
+                <p className="text-[11px] font-semibold text-[#20243A]">{title}</p>
+                <p className="mt-0.5 text-[9px] text-slate-500">{detail}</p>
+              </div>
+              <span className="text-sm text-[#169F99]" aria-hidden="true">›</span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-center text-[9px] text-slate-400">Illustrative interface · not a live account</p>
+      </div>
+    </div>
+  );
+}
 
-  const selectedModule =
-    MODULE_TABS.find((m) => m.id === activeModule) ?? MODULE_TABS[0];
+function PageHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("top");
+
+  useEffect(() => {
+    const updateScroll = () => setScrolled(window.scrollY > 24);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+
+    const sections = document.querySelectorAll("[data-nav-section]");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveSection(visible.target.id);
+      },
+      { rootMargin: "-22% 0px -60% 0px", threshold: [0.05, 0.2, 0.45] },
+    );
+    sections.forEach((section) => observer.observe(section));
+
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F8] text-[#20243A] selection:bg-[#792B91] selection:text-white">
-      {/* Editorial Navigation Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-white/90 backdrop-blur-md">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 lg:px-8">
-          {/* Brand Logo */}
-          <a href="#top" className="flex items-center gap-3 group">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#792B91] to-[#397FD0] font-bold text-lg text-white shadow-md shadow-[#792B91]/20 transition group-hover:scale-105">
-              T
-            </span>
-            <div className="min-w-0">
-              <span className="block font-bold text-lg leading-none tracking-tight text-[#20243A]">
-                TSMS
-              </span>
-              <span className="block font-mono text-[10px] uppercase tracking-widest text-[#792B91] font-semibold">
-                Tanzania Education System
-              </span>
-            </div>
-          </a>
-
-          {/* Nav links */}
-          <div className="hidden items-center gap-1 lg:flex">
-            {[
-              ["Education Ladder", "#ladder"],
-              ["Platform Modules", "#modules"],
-              ["NECTA Simulator", "#necta"],
-              ["Fee Governance", "#finance"],
-              ["National Footprint", "#footprint"],
-              ["Roles", "#roles"],
-            ].map(([label, href]) => (
-              <a
-                key={href}
-                href={href}
-                className="rounded-lg px-3.5 py-2 text-xs font-semibold text-muted-foreground transition hover:bg-[#F5F5F8] hover:text-[#20243A]"
-              >
-                {label}
-              </a>
-            ))}
-          </div>
-
-          {/* Action CTAs */}
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={() => setLoginOpen(true)}
-              className="rounded-xl border border-border bg-white px-4 py-2 text-xs font-bold text-[#20243A] shadow-sm transition hover:border-[#792B91] hover:text-[#792B91]"
-            >
-              Sign In
-            </button>
+    <header className={`shule-header ${scrolled ? "shule-header-scrolled" : ""}`}>
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-3.5 lg:px-10">
+        <BrandMark />
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          {NAV_ITEMS.map((item) => (
             <a
-              href="/register"
-              className="rounded-xl bg-[#792B91] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#792B91]/25 transition hover:bg-[#5B1E6F]"
+              key={item.id}
+              href={item.href}
+              aria-current={activeSection === item.id ? "location" : undefined}
+              className={`shule-nav-link ${activeSection === item.id ? "shule-nav-link-active" : ""}`}
             >
-              Get Started
+              {item.label}
             </a>
-          </div>
+          ))}
         </nav>
-      </header>
+        <div className="hidden items-center gap-3 lg:flex">
+          <a href="/login" className="shule-login-link">Login</a>
+          <a href="/register" className="shule-button shule-button-primary shule-button-small">
+            Get started <ArrowIcon />
+          </a>
+        </div>
+        <button
+          type="button"
+          className="shule-menu-button lg:hidden"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+        </button>
+      </div>
+      {menuOpen && (
+        <nav aria-label="Mobile navigation" className="shule-mobile-menu lg:hidden">
+          {NAV_ITEMS.map((item) => (
+            <a key={item.id} href={item.href} onClick={closeMenu}>{item.label}</a>
+          ))}
+          <a href="/login" onClick={closeMenu}>Login</a>
+          <a href="/register" className="shule-mobile-cta" onClick={closeMenu}>Get started <ArrowIcon /></a>
+        </nav>
+      )}
+    </header>
+  );
+}
 
-      <main id="top">
-        {/* HERO SECTION */}
-        <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-32">
-          {/* Subtle ambient lighting */}
-          <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[500px] w-full max-w-7xl bg-gradient-to-b from-[#792B91]/10 via-[#397FD0]/5 to-transparent blur-3xl" />
+export default function Landing() {
+  return (
+    <div className="shule-page min-h-screen bg-[#F5F5F8] text-[#20243A]">
+      <PageHeader />
 
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            {/* Top Eyebrow */}
-            <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#792B91]/20 bg-[#792B91]/10 px-3.5 py-1 text-xs font-bold text-[#792B91]">
-                <span className="h-2 w-2 rounded-full bg-[#792B91] animate-pulse" />
-                Designed for Primary & Secondary Schools in Tanzania
-              </span>
-              <span className="hidden sm:inline-block font-mono text-xs text-muted-foreground">
-                ● Compliant with NECTA & Tamisemi Curriculum
-              </span>
+      <main>
+        <section data-nav-section id="top" className="shule-hero">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-10 px-5 py-12 sm:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:px-10 lg:py-20">
+            <div className="relative z-10">
+              <p className="shule-eyebrow">
+                <span className="shule-eyebrow-dot" />
+                School management for Tanzania
+              </p>
+              <h1 className="mt-6 max-w-[690px] text-[clamp(2.8rem,5.1vw,5.35rem)] font-semibold leading-[0.98] tracking-[-0.065em] text-[#20243A]">
+                More time for <span className="shule-serif-accent">learning.</span>
+                <br />
+                Less time managing the day.
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+                Shule brings student records, academics, attendance and school finances into one connected workspace—built around the way Tanzanian schools work.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="/register" className="shule-button shule-button-primary">
+                  Get started <ArrowIcon />
+                </a>
+                <a href="#features" className="shule-button shule-button-secondary">
+                  Explore the platform
+                </a>
+              </div>
+              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-5 text-xs font-medium text-slate-600 sm:text-sm">
+                <span><b className="shule-check">✓</b> Awali through Form 6</span>
+                <span><b className="shule-check">✓</b> Role-based school access</span>
+                <span><b className="shule-check">✓</b> TZS fee records</span>
+              </div>
             </div>
 
-            {/* Editorial Headline */}
-            <div className="mx-auto mt-6 max-w-4xl text-center">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl leading-[1.08] text-[#20243A]">
-                One Platform. Every School. <br />
-                <span className="bg-gradient-to-r from-[#792B91] via-[#397FD0] to-[#169F99] bg-clip-text text-transparent">
-                  A Smarter Way to Educate.
-                </span>
-              </h1>
-              <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg leading-relaxed">
-                Transform how your school operates. Manage students, academics, attendance, finances, and parent communication through one intelligent school management platform built for the Tanzanian education system.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href="/register"
-                  className="rounded-xl bg-[#792B91] px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-[#792B91]/30 transition hover:bg-[#5B1E6F] hover:scale-[1.02]"
-                >
-                  Get Started →
-                </a>
-                <a
-                  href="#modules"
-                  className="rounded-xl border border-border bg-white px-7 py-3.5 text-sm font-bold text-[#20243A] shadow-sm transition hover:border-[#397FD0] hover:text-[#397FD0]"
-                >
-                  Explore the Platform
-                </a>
-                <button
-                  onClick={() => setLoginOpen(true)}
-                  className="rounded-xl bg-[#20243A] px-7 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#282D48]"
-                >
-                  Direct Portal Login
-                </button>
+            <div className="shule-hero-visual">
+              <div className="shule-hero-photo-wrap">
+                <img
+                  src={classroom}
+                  alt="A teacher working with students in a classroom"
+                  className="shule-hero-photo"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+                <div className="shule-hero-photo-shade" />
+                <p className="shule-photo-caption">Learning stays at the center of every school day.</p>
               </div>
+              <div className="shule-hero-product-card">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#792B91]">Shule workspace</p>
+                    <p className="mt-1 text-sm font-semibold text-[#20243A]">One school, connected</p>
+                  </div>
+                  <span className="shule-product-mark" aria-hidden="true">S</span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {["Student records", "Attendance", "Academic results", "Fee records"].map((item, index) => (
+                    <div key={item} className="flex items-center gap-2 rounded-lg bg-[#F6F4F8] px-2.5 py-2.5">
+                      <span className={`shule-product-dot shule-product-dot-${index + 1}`} />
+                      <span className="text-[11px] font-medium text-slate-700">{item}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-[10px] text-slate-400">Product preview · illustrative interface</p>
+              </div>
+              <div className="shule-hero-note">
+                <span aria-hidden="true">↗</span>
+                Designed for the whole school community
+              </div>
+            </div>
+          </div>
+        </section>
 
-              {/* Verified Trust Badges */}
-              <div className="mt-10 grid grid-cols-2 gap-4 border-t border-border/80 pt-6 sm:grid-cols-4">
+        <section data-nav-section id="journey" className="shule-section shule-paper-section">
+          <div className="mx-auto grid max-w-[1320px] items-center gap-12 px-5 py-20 lg:grid-cols-[0.88fr_1.12fr] lg:gap-20 lg:px-10 lg:py-28">
+            <div className="shule-story-photo">
+              <img
+                src={headmistress}
+                alt="A school leader in a school corridor"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="shule-photo-note">
+                <span className="shule-photo-note-line" />
+                The work behind each school day
+              </div>
+            </div>
+            <div className="max-w-2xl">
+              <p className="shule-eyebrow">One clearer school day</p>
+              <h2 className="shule-heading mt-4">
+                School records should help people move forward—not slow them down.
+              </h2>
+              <p className="mt-5 text-base leading-7 text-slate-600">
+                Admissions, class lists, attendance, exam results and fee records each matter. Shule brings these everyday records together, so school teams can spend less time switching between separate tasks.
+              </p>
+              <div className="mt-9 space-y-5">
                 {[
-                  { title: "Awali → Form 6", desc: "Unified Academic Ladder" },
-                  { title: "NECTA Compliant", desc: "CSEE & ACSEE Automatic Points" },
-                  { title: "99-Series Control No.", desc: "Mobile Money & Bank Ready" },
-                  { title: "+255 SMS Alerts", desc: "Instant Guardian Roll Call" },
-                ].map((item) => (
-                  <div key={item.title} className="text-center">
-                    <p className="font-bold text-sm text-[#20243A]">{item.title}</p>
-                    <p className="font-mono text-[11px] text-muted-foreground mt-0.5">{item.desc}</p>
+                  ["01", "Keep student information in one place", "Manage student profiles, class placement and guardian details."],
+                  ["02", "Record the work of the school", "Track attendance, exams, grades and fee records through dedicated tools."],
+                  ["03", "Make information easier to review", "Use dashboards and reports to see the records relevant to each role."],
+                ].map(([number, title, body]) => (
+                  <div key={number} className="shule-step">
+                    <span className="shule-step-number">{number}</span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#20243A] sm:text-base">{title}</h3>
+                      <p className="mt-1 text-sm leading-6 text-slate-600">{body}</p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
-
-            {/* Hero Interactive 3D Showcase */}
-            <div className="mt-14">
-              <HeroShowcase />
-            </div>
           </div>
         </section>
 
-        {/* SECTION: TANZANIAN EDUCATION LADDER */}
-        <section id="ladder" className="border-y border-border bg-white py-20 lg:py-28">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div>
-                <span className="font-mono text-xs uppercase tracking-widest text-[#792B91] font-bold">
-                  Ngazi za Elimu · Educational Ladder
-                </span>
-                <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                  Built for the Complete Tanzanian School Journey
+        <section data-nav-section id="features" className="shule-section bg-[#20243A] text-white">
+          <div className="mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <p className="shule-eyebrow shule-eyebrow-light">Explore the platform</p>
+                <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl">
+                  The daily work of a school, in one workspace.
                 </h2>
               </div>
-              <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
-                A learner maintains one unbroken digital dossier from their first day in Pre-Unit through their final ACSEE Form 6 national examinations.
+              <p className="max-w-md text-sm leading-6 text-white/65">
+                Switch between product areas to see how Shule supports school administrators, teachers, finance teams, parents and students.
               </p>
             </div>
-
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {LADDER.map((lvl) => (
-                <div
-                  key={lvl.n}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-border bg-[#F5F5F8] p-6 transition duration-300 hover:border-[#792B91] hover:bg-white hover:shadow-xl"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#792B91]">
-                        Phase {lvl.n}
-                      </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground shadow-sm">
-                        {lvl.badge}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-2xl font-bold text-[#20243A] group-hover:text-[#792B91] transition">
-                      {lvl.local}
-                    </h3>
-                    <p className="text-xs font-semibold text-[#397FD0]">
-                      {lvl.en} · {lvl.classes}
-                    </p>
-
-                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                      {lvl.body}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 border-t border-border/80 pt-4">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[#169F99]">
-                      ✓ {lvl.highlight}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: INTERACTIVE MODULE EXPLORER */}
-        <section id="modules" className="py-20 lg:py-28">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="text-center">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#169F99] font-bold">
-                Platform Architecture
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                Every Module Interconnected in One Engine
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">
-                No fragmented spreadsheets, duplicate data entry, or disconnected software. Explore the core systems keeping school operations smooth.
-              </p>
-            </div>
-
-            {/* Module Picker */}
-            <div className="mt-10 flex flex-wrap justify-center gap-2 border-b border-border pb-4">
-              {MODULE_TABS.map((mod) => (
-                <button
-                  key={mod.id}
-                  onClick={() => setActiveModule(mod.id)}
-                  className={`rounded-xl px-5 py-3 text-xs font-bold transition ${
-                    activeModule === mod.id
-                      ? "bg-[#792B91] text-white shadow-md shadow-[#792B91]/25"
-                      : "bg-white text-muted-foreground hover:bg-[#F5F5F8] hover:text-[#20243A]"
-                  }`}
-                >
-                  {mod.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Active Module Stage */}
-            <div className="mt-8 grid gap-8 rounded-3xl border border-border bg-white p-7 shadow-xl lg:grid-cols-12 lg:items-center lg:p-12">
-              <div className="space-y-6 lg:col-span-6">
-                <div>
-                  <span className="inline-block rounded-md bg-[#397FD0]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#397FD0]">
-                    {selectedModule.tag}
-                  </span>
-                  <h3 className="mt-3 text-2xl font-bold text-[#20243A] sm:text-3xl">
-                    {selectedModule.title}
-                  </h3>
-                </div>
-
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {selectedModule.body}
-                </p>
-
-                <ul className="space-y-3 border-t border-border pt-4">
-                  {selectedModule.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-3 text-sm font-medium text-[#20243A]">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#169F99]/15 text-xs font-bold text-[#169F99]">
-                        ✓
-                      </span>
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex items-center gap-6 border-t border-border pt-4">
-                  <div>
-                    <span className="block font-extrabold text-3xl text-[#792B91]">
-                      {selectedModule.stat}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {selectedModule.statLabel}
-                    </span>
-                  </div>
-                  <a
-                    href="/register"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#397FD0] hover:underline"
-                  >
-                    Activate module for your school →
-                  </a>
-                </div>
-              </div>
-
-              {/* Module Visual & Register Card Overlay */}
-              <div className="relative lg:col-span-6">
-                <div className="overflow-hidden rounded-2xl border border-border shadow-lg">
-                  <img
-                    src={selectedModule.image}
-                    alt={selectedModule.title}
-                    className="h-80 w-full object-cover transition duration-500 hover:scale-105"
-                  />
-                </div>
-                {selectedModule.id === "attendance" && (
-                  <div className="relative -mt-20 ml-auto w-[92%] sm:w-[85%] z-10">
-                    <RegisterCard />
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: INTERACTIVE NECTA DIVISION CALCULATOR */}
-        <section id="necta" className="border-t border-border bg-[#20243A] py-20 lg:py-28 text-white">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="max-w-3xl">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#169F99] font-bold">
-                Academic Intelligence Engine
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">
-                Real-Time NECTA Grading & Division Calculation
-              </h2>
-              <p className="mt-3 text-sm text-white/70 leading-relaxed sm:text-base">
-                Try the interactive simulation below. In TSMS, teachers enter raw exam percentages, and the engine automatically derives letter grades (A–F), point weights, the candidate's best 7 subjects, and the final CSEE or ACSEE Division standings.
-              </p>
-            </div>
-
             <div className="mt-10">
-              <NectaCalculator />
+              <HeroShowcase />
+            </div>
+            <p className="mt-4 text-center text-xs text-white/45">
+              Interface previews use sample content and are not connected to a live school account.
+            </p>
+          </div>
+        </section>
+
+        <section data-nav-section id="about" className="shule-section bg-white">
+          <div className="mx-auto grid max-w-[1320px] gap-12 px-5 py-20 lg:grid-cols-[1fr_0.95fr] lg:items-center lg:px-10 lg:py-28">
+            <div>
+              <p className="shule-eyebrow">Built for the Tanzanian school journey</p>
+              <h2 className="shule-heading mt-4">One learner’s record, from Awali to Form 6.</h2>
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-600">
+                Set up academic years, terms, classes and streams, then manage student records, exams, marks and reports across the levels your school offers.
+              </p>
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {SCHOOL_STAGES.map((stage) => (
+                  <div key={stage.number} className="shule-stage-row">
+                    <span className="shule-stage-number">{stage.number}</span>
+                    <div>
+                      <p className="font-semibold text-[#20243A]">{stage.local}</p>
+                      <p className="text-xs text-slate-500">{stage.level} · {stage.classes}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-6 text-xs leading-5 text-slate-500">
+                School structures vary; configure the classes, streams, subjects and terms your school uses.
+              </p>
+            </div>
+            <div className="shule-stage-photo">
+              <img
+                src={assembly}
+                alt="Students gathered for a school assembly"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="shule-stage-photo-label">
+                <span className="text-xs uppercase tracking-[0.15em] text-white/70">Academic records</span>
+                <span className="mt-1 block text-xl font-semibold text-white">A school journey, clearly organised.</span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION: FINANCIAL VISUALIZATION & CONTROL NUMBERS */}
-        <section id="finance" className="py-20 lg:py-28 bg-white border-b border-border">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="max-w-3xl">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#792B91] font-bold">
-                Financial Sovereignty & GePG
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                Every Shilling Accounted For. Zero Fake Pay-In Slips.
-              </h2>
-              <p className="mt-3 text-sm text-muted-foreground leading-relaxed sm:text-base">
-                Bursars no longer spend weeks cross-referencing bank deposit slips with student registers. TSMS provides individual control numbers, instant mobile money feeds, and automated PDF receipt dispatch.
+        <section className="shule-section shule-academic-section">
+          <div className="mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="grid gap-8 lg:grid-cols-[0.72fr_1.28fr] lg:items-start">
+              <div className="max-w-lg">
+                <p className="shule-eyebrow">Exams and results</p>
+                <h2 className="shule-heading mt-4">From entered marks to a report you can review.</h2>
+                <p className="mt-5 text-sm leading-7 text-slate-600">
+                  Shule includes exam and grade management, with report-card and academic-report workflows. The example below is an interactive illustration—not an official NECTA result.
+                </p>
+              </div>
+              <div className="shule-calculator-wrap">
+                <NectaCalculator />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="finance" className="shule-section bg-white">
+          <div className="mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
+              <div className="max-w-xl">
+                <p className="shule-eyebrow">School finances</p>
+                <h2 className="shule-heading mt-4">Fee records that are easier to follow.</h2>
+              </div>
+              <p className="max-w-2xl text-sm leading-7 text-slate-600">
+                Set fee structures, review invoices, record payments and generate receipts or statements. Payment methods shown in the app are record types—not a claim that mobile-money or bank gateways are connected.
               </p>
             </div>
-
             <div className="mt-10">
               <FinanceVisualization />
             </div>
           </div>
         </section>
 
-        {/* SECTION: NATIONWIDE GEOGRAPHIC REACH */}
-        <section id="footprint" className="py-20 lg:py-28 bg-[#F5F5F8]">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="text-center">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#397FD0] font-bold">
-                National Geographic Footprint
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                Serving Institutions Across Every Zone of Tanzania
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">
-                From coastal secondary schools in Dar es Salaam and Tanga to boarding institutions in Arusha, Kilimanjaro, and the Lake Zone.
+        <section data-nav-section id="roles" className="shule-section bg-[#F5F5F8]">
+          <div className="mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="max-w-2xl">
+              <p className="shule-eyebrow">A view for every role</p>
+              <h2 className="shule-heading mt-4">The same school. The information each person needs.</h2>
+              <p className="mt-5 text-sm leading-7 text-slate-600">
+                Shule has role-based dashboards and tools for school leaders, teachers, finance teams, parents and students.
               </p>
             </div>
+            <div className="mt-10 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="shule-role-photo">
+                <img
+                  src={lab}
+                  alt="Secondary students working together at a classroom table"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div className="shule-role-photo-caption">
+                  <span className="text-xs uppercase tracking-[0.15em] text-white/70">For teachers and school teams</span>
+                  <span className="mt-2 block max-w-sm text-2xl font-semibold leading-tight text-white">Keep the focus on learning, not paperwork.</span>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {[
+                  ["School leaders", "Review school-wide records and reports."],
+                  ["Teachers", "Manage assigned classes, attendance and marks."],
+                  ["Finance teams", "Work with fee structures, payments and statements."],
+                  ["Parents & students", "Access the records and schedules shared by the school."],
+                ].map(([role, body], index) => (
+                  <article key={role} className="shule-role-card">
+                    <span className={`shule-role-index shule-role-index-${index + 1}`}>0{index + 1}</span>
+                    <h3 className="mt-6 text-lg font-semibold text-[#20243A]">{role}</h3>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{body}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+            <div className="mt-14 grid gap-10 rounded-3xl bg-white p-6 shadow-[0_24px_80px_-50px_rgba(32,36,58,.36)] sm:p-9 lg:grid-cols-[1fr_0.75fr] lg:items-center">
+              <div className="max-w-xl">
+                <p className="shule-eyebrow">For families</p>
+                <h3 className="mt-3 text-2xl font-semibold leading-tight tracking-[-0.04em] text-[#20243A] sm:text-3xl">
+                  A simpler way to stay close to school.
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-slate-600">
+                  Parent and student portals can surface academic results, attendance, fee statements and timetables where those records are available in the account.
+                </p>
+                <a href="/login" className="shule-inline-link mt-6">
+                  Go to your portal <ArrowIcon />
+                </a>
+              </div>
+              <div className="flex justify-center lg:justify-end">
+                <PhonePreview />
+              </div>
+            </div>
+          </div>
+        </section>
 
-            <div className="mt-12">
+        <section className="shule-section bg-white">
+          <div className="mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+              <div>
+                <p className="shule-eyebrow">Across Tanzania</p>
+                <h2 className="shule-heading mt-4">A map of the regions Shule is built to serve.</h2>
+              </div>
+              <p className="max-w-2xl text-sm leading-7 text-slate-600">
+                Explore Tanzania’s administrative regions. This is a geographic reference only; it does not represent customer locations or adoption numbers.
+              </p>
+            </div>
+            <div className="mt-9">
               <InteractiveMap />
             </div>
           </div>
         </section>
 
-        {/* SECTION: ROLE-BASED EXPERIENCE */}
-        <section id="roles" className="border-t border-border bg-white py-20 lg:py-28">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="text-center">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#792B91] font-bold">
-                Tailored Stakeholder Portals
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                Built Around How Each Role Actually Works
+        <section data-nav-section id="contact" className="shule-cta-section">
+          <div className="shule-cta-photo" aria-hidden="true">
+            <img src={classroom} alt="" loading="lazy" decoding="async" />
+          </div>
+          <div className="shule-cta-overlay" />
+          <div className="relative mx-auto max-w-[1320px] px-5 py-20 lg:px-10 lg:py-28">
+            <div className="max-w-3xl">
+              <p className="shule-eyebrow shule-eyebrow-light">A smarter school day starts here</p>
+              <h2 className="mt-5 text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-white sm:text-6xl">
+                Let’s make more room for learning.
               </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">
-                One unified database with role-specific views. Everyone accesses exactly what they need without cognitive clutter.
+              <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">
+                Bring student, academic, attendance and financial records into one school management system designed for Tanzania.
               </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="/register" className="shule-button shule-button-cream">Get started <ArrowIcon /></a>
+                <a href="/login" className="shule-button shule-button-outline">Login</a>
+              </div>
+              <p className="mt-5 text-xs text-white/65">Need help accessing an existing account? Contact your school administrator.</p>
             </div>
-
-            <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {ROLES.map((r) => (
-                <div
-                  key={r.role}
-                  className="flex flex-col justify-between rounded-2xl border border-border bg-[#F5F5F8] p-6 transition duration-300 hover:border-[#397FD0] hover:bg-white hover:shadow-xl"
-                >
-                  <div>
-                    <span className="font-mono text-xs font-bold text-[#397FD0]">
-                      {r.focus}
-                    </span>
-                    <h4 className="mt-2 text-xl font-bold text-[#20243A]">
-                      {r.role}
-                    </h4>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {r.desc}
-                    </p>
-                  </div>
-                  <div className="mt-6 border-t border-border/70 pt-4">
-                    <span className="font-mono text-xs font-semibold text-[#169F99]">
-                      ✓ {r.perk}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: INSTITUTIONAL TESTIMONIALS */}
-        <section className="border-t border-border bg-[#F5F5F8] py-20 lg:py-28">
-          <div className="mx-auto max-w-7xl px-5 lg:px-8">
-            <div className="text-center">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#169F99] font-bold">
-                Field Perspectives
-              </span>
-              <h2 className="mt-2 text-3xl font-extrabold text-[#20243A] sm:text-4xl">
-                Endorsed by Tanzanian Educational Leaders
-              </h2>
-            </div>
-
-            <div className="mt-12 grid gap-6 md:grid-cols-3">
-              {TESTIMONIALS.map((t, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col justify-between rounded-2xl border border-border bg-white p-7 shadow-sm transition hover:shadow-lg"
-                >
-                  <p className="text-sm leading-relaxed text-[#20243A] italic">
-                    "{t.quote}"
-                  </p>
-                  <div className="mt-6 flex items-center gap-3 border-t border-border pt-4">
-                    {t.image ? (
-                      <img
-                        src={t.image}
-                        alt={t.author}
-                        className="h-11 w-11 rounded-full object-cover border border-border"
-                      />
-                    ) : (
-                      <div className="grid h-11 w-11 place-items-center rounded-full bg-[#792B91]/10 font-bold text-sm text-[#792B91]">
-                        {t.author.charAt(0)}
-                      </div>
-                    )}
-                    <div>
-                      <p className="font-bold text-sm text-[#20243A]">{t.author}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {t.role} · {t.institution}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: FINAL CALL TO ACTION */}
-        <section className="relative overflow-hidden bg-[#20243A] py-20 text-white lg:py-28">
-          <div className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 rounded-full bg-[#792B91]/30 blur-3xl" />
-          <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#397FD0]/30 blur-3xl" />
-
-          <div className="relative mx-auto max-w-4xl px-5 text-center lg:px-8">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#169F99] font-bold">
-              Digital Transformation Today
-            </span>
-            <h2 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-white">
-              Your School Deserves a Smarter Way to Work.
-            </h2>
-            <p className="mx-auto mt-6 max-w-2xl text-base text-white/75 sm:text-lg leading-relaxed">
-              Bring your school's academic, administrative, and financial operations together in one connected platform. Set up your academic year and import your student register today.
-            </p>
-
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <a
-                href="/register"
-                className="rounded-xl bg-[#792B91] px-8 py-4 text-sm font-bold text-white shadow-2xl shadow-[#792B91]/50 transition hover:bg-[#5B1E6F] hover:scale-105"
-              >
-                Register Your School Now →
-              </a>
-              <button
-                onClick={() => setLoginOpen(true)}
-                className="rounded-xl border border-white/20 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
-              >
-                Sign In to Existing Portal
-              </button>
-            </div>
-
-            <p className="mt-6 font-mono text-xs text-white/50">
-              Zero upfront hardware needed · Runs on any smartphone, tablet, or browser
-            </p>
           </div>
         </section>
       </main>
 
-      {/* Comprehensive Footer */}
-      <footer className="border-t border-border bg-[#1B1F33] text-white">
-        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
-            {/* Col 1: Brand & Mission */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#792B91] to-[#397FD0] font-bold text-base text-white">
-                  T
-                </span>
-                <span className="font-bold text-xl tracking-tight text-white">
-                  TSMS
-                </span>
-              </div>
-              <p className="max-w-sm text-sm text-white/70 leading-relaxed">
-                Tanzania School Management System — the premier educational technology operating environment designed specifically for Tanzanian nursery, primary, and secondary institutions.
-              </p>
-              <div className="flex items-center gap-3 pt-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300 border border-emerald-500/20">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Systems Operational
-                </span>
-              </div>
-            </div>
-
-            {/* Col 2: Modules */}
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[#792B91] font-bold">
-                Core Modules
-              </p>
-              <ul className="mt-4 space-y-2.5 text-xs text-white/70">
-                <li><a href="#modules" className="hover:text-white transition">Student Admissions</a></li>
-                <li><a href="#modules" className="hover:text-white transition">Morning Roll Call & SMS</a></li>
-                <li><a href="#necta" className="hover:text-white transition">NECTA CSEE / ACSEE Engine</a></li>
-                <li><a href="#finance" className="hover:text-white transition">Control Number Invoicing</a></li>
-                <li><a href="#modules" className="hover:text-white transition">Hostel & Transportation</a></li>
-              </ul>
-            </div>
-
-            {/* Col 3: Stakeholders */}
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[#397FD0] font-bold">
-                Stakeholders
-              </p>
-              <ul className="mt-4 space-y-2.5 text-xs text-white/70">
-                <li><a href="/login" className="hover:text-white transition">Super Admin & Headmasters</a></li>
-                <li><a href="/login" className="hover:text-white transition">Class & Subject Teachers</a></li>
-                <li><a href="/login" className="hover:text-white transition">Bursars & Accountants</a></li>
-                <li><a href="/login" className="hover:text-white transition">Parents & Guardians</a></li>
-                <li><a href="/login" className="hover:text-white transition">Student Portal</a></li>
-              </ul>
-            </div>
-
-            {/* Col 4: Regional Contact */}
-            <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-[#169F99] font-bold">
-                Tanzania Support
-              </p>
-              <ul className="mt-4 space-y-2.5 text-xs text-white/70">
-                <li>Dar es Salaam & Arusha Hubs</li>
-                <li>Phone: +255 712 345 678</li>
-                <li>Email: support@tsms.co.tz</li>
-                <li>Mon – Sat: 07:00 – 18:00 EAT</li>
-              </ul>
+      <footer className="shule-footer">
+        <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-10">
+          <div>
+            <BrandMark light />
+            <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">
+              A school management system for the everyday work of Tanzanian schools.
+            </p>
+          </div>
+          <div>
+            <p className="shule-footer-label">Explore</p>
+            <div className="mt-4 flex flex-col gap-3 text-sm text-white/65">
+              <a href="#features">Platform</a>
+              <a href="#about">Academic journey</a>
+              <a href="#roles">For school roles</a>
+              <a href="#contact">Get started</a>
             </div>
           </div>
-
-          <div className="mt-12 flex flex-col justify-between items-center gap-4 border-t border-white/10 pt-8 sm:flex-row text-xs text-white/50">
-            <p>© 2026 TSMS · Tanzania School Management System. All rights reserved.</p>
-            <div className="flex gap-6">
-              <a href="#" className="hover:text-white transition">Privacy Policy</a>
-              <a href="#" className="hover:text-white transition">Terms of Service</a>
-              <a href="#" className="hover:text-white transition">Security Audit</a>
+          <div>
+            <p className="shule-footer-label">Your account</p>
+            <div className="mt-4 flex flex-col gap-3 text-sm text-white/65">
+              <a href="/login">Login</a>
+              <a href="/register">Register a school</a>
+              <a href="#contact">Account access help</a>
             </div>
           </div>
         </div>
+        <div className="mx-auto flex max-w-[1320px] flex-col gap-2 border-t border-white/10 px-5 py-5 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <span>© {new Date().getFullYear()} Shule</span>
+          <span>Designed for schools, teachers, learners and families.</span>
+        </div>
       </footer>
-
-      {/* Login Modal with direct Laravel authentication */}
-      <LoginModal open={loginOpen} onClose={() => setLoginOpen(false)} />
     </div>
   );
 }

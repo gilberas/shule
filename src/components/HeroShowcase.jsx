@@ -1,265 +1,214 @@
 import { useState } from "react";
 
-const TABS = [
+const VIEWS = [
   {
-    id: "admin",
-    label: "Admin Command",
-    badge: "Super Admin & Head of School",
-    headline: "Real-time institutional oversight across every stream",
+    id: "overview",
+    label: "Administrator",
+    role: "SCHOOL OVERVIEW",
+    title: "A clearer view of school operations.",
+    description: "Review student, attendance, fee and academic records from the administrator dashboard.",
+    groups: [
+      ["Student records", "Enrolment and class placement"],
+      ["Attendance", "Daily and term summaries"],
+      ["Fees", "Collected and outstanding records"],
+      ["Academic results", "Grades, exams and reports"],
+    ],
+  },
+  {
+    id: "students",
+    label: "Students",
+    role: "STUDENT MANAGEMENT",
+    title: "Keep learner information organised.",
+    description: "Manage student profiles, admissions, class placement and guardian information.",
+    groups: [
+      ["Student profile", "Personal and admission details"],
+      ["Class placement", "Class and stream"],
+      ["Guardian information", "Parent or guardian record"],
+      ["Student register", "Search and review records"],
+    ],
+  },
+  {
+    id: "teacher",
+    label: "Teachers",
+    role: "TEACHER WORKSPACE",
+    title: "Give teachers a focused place to work.",
+    description: "Teacher tools include assigned classes, attendance, marks and timetable access.",
+    groups: [
+      ["Assigned classes", "Classes and subjects"],
+      ["Attendance", "Class roll call"],
+      ["Exams and marks", "Enter and review grades"],
+      ["Timetable", "View teaching schedule"],
+    ],
   },
   {
     id: "attendance",
-    label: "Digital Register",
-    badge: "Class Teacher Register",
-    headline: "Morning roll call marked in 45 seconds with instant SMS alerts",
+    label: "Attendance",
+    role: "ATTENDANCE RECORDS",
+    title: "Record attendance and follow the pattern.",
+    description: "Keep daily attendance records and review class or student attendance reports.",
+    groups: [
+      ["Choose a class", "Select class and stream"],
+      ["Mark the register", "Present, absent or excused"],
+      ["Review attendance", "Daily and term records"],
+      ["Create a report", "Export or print attendance"],
+    ],
   },
   {
     id: "finance",
-    label: "Bursar & Fees",
-    badge: "Finance & Control Numbers",
-    headline: "99-series control numbers with automated bank & mobile money match",
+    label: "Finance",
+    role: "FEE MANAGEMENT",
+    title: "Follow fee records from structure to receipt.",
+    description: "Manage fee structures, invoices, recorded payments, receipts and statements.",
+    groups: [
+      ["Fee structure", "Set school-defined fees"],
+      ["Invoice", "Review amount and balance"],
+      ["Payment record", "Record method and status"],
+      ["Receipt or statement", "Generate a finance document"],
+    ],
+    note: "Illustrative records only—no payment gateway is represented here.",
   },
   {
-    id: "parent",
-    label: "Parent Portal",
-    badge: "Parent & Guardian Access",
-    headline: "Continuous academic transparency delivered directly to smartphones",
+    id: "exams",
+    label: "Exams & results",
+    role: "ACADEMIC RECORDS",
+    title: "Bring exams, grades and reports together.",
+    description: "Create exams, enter marks, review academic results and generate reports.",
+    groups: [
+      ["Examination", "Term and subject"],
+      ["Marks", "Student grades"],
+      ["Class results", "Review performance"],
+      ["Report card", "Generate student report"],
+    ],
+    note: "School grading rules and reporting formats should be verified before use.",
+  },
+  {
+    id: "family",
+    label: "Parent & student",
+    role: "FAMILY PORTALS",
+    title: "Make shared school information easier to reach.",
+    description: "Parent and student views can surface results, attendance, fee statements and timetables.",
+    groups: [
+      ["Academic results", "Results shared by the school"],
+      ["Attendance", "Review attendance records"],
+      ["Fee statement", "See recorded payments and balances"],
+      ["Timetable", "Check the school schedule"],
+    ],
   },
 ];
 
-export function HeroShowcase() {
-  const [activeTab, setActiveTab] = useState("admin");
+function PreviewWindow({ view }) {
+  return (
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f7f8fa] shadow-[0_24px_70px_-40px_rgba(15,23,42,.48)]">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 sm:px-5">
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#c5c7d0]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#d9dbe2]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[#e5e7ec]" />
+          <span className="ml-2 hidden text-[11px] font-medium text-slate-500 sm:inline">Shule · School workspace</span>
+        </div>
+        <span className="rounded-full bg-[#f1edf3] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#792B91]">
+          Example interface
+        </span>
+      </div>
+      <div className="grid min-h-[21rem] sm:grid-cols-[9.5rem_1fr]">
+        <aside className="hidden border-r border-slate-200 bg-[#20243A] p-4 text-white sm:block">
+          <div className="mb-6 flex items-center gap-2">
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#792B91] text-xs font-bold">S</span>
+            <span className="text-xs font-semibold">shule.</span>
+          </div>
+          <p className="px-2 text-[9px] font-bold uppercase tracking-[0.14em] text-white/40">Workspace</p>
+          <div className="mt-2 space-y-1">
+            {["Overview", "Students", "Academics", "Attendance", "Fees"].map((item, index) => (
+              <div
+                key={item}
+                className={`rounded-md px-2 py-2 text-[10px] ${index === 0 ? "bg-white/10 font-semibold text-white" : "text-white/60"}`}
+              >
+                {item}
+              </div>
+            ))}
+          </div>
+        </aside>
+        <div className="p-4 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#792B91]">{view.role}</p>
+              <h3 className="mt-1 text-base font-semibold tracking-tight text-[#20243A] sm:text-lg">{view.title}</h3>
+            </div>
+            <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[9px] font-medium text-slate-500">Preview only</span>
+          </div>
+          <p className="mt-2 max-w-xl text-[11px] leading-5 text-slate-500">{view.description}</p>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {view.groups.map(([title, detail], index) => (
+              <div key={title} className="flex min-h-[4.25rem] items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3">
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg text-[9px] font-bold ${index % 3 === 0 ? "bg-[#f1e9f4] text-[#792B91]" : index % 3 === 1 ? "bg-[#e9f1fa] text-[#397FD0]" : "bg-[#e6f5f3] text-[#168b85]"}`}>
+                  0{index + 1}
+                </span>
+                <div>
+                  <p className="text-[11px] font-semibold text-[#20243A]">{title}</p>
+                  <p className="mt-0.5 text-[10px] leading-4 text-slate-500">{detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[9px] leading-4 text-slate-400">
+            {view.note || "Sample layout only. No school data or live account is connected."}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HeroShowcase() {
+  const [activeId, setActiveId] = useState(VIEWS[0].id);
+  const activeView = VIEWS.find((view) => view.id === activeId) || VIEWS[0];
+
+  const handleKeyDown = (event) => {
+    const currentIndex = VIEWS.findIndex((view) => view.id === activeId);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % VIEWS.length;
+    if (event.key === "ArrowLeft") nextIndex = (currentIndex - 1 + VIEWS.length) % VIEWS.length;
+    if (nextIndex !== currentIndex) {
+      event.preventDefault();
+      setActiveId(VIEWS[nextIndex].id);
+      document.getElementById(`shule-tab-${VIEWS[nextIndex].id}`)?.focus();
+    }
+  };
 
   return (
-    <div className="relative mx-auto w-full max-w-5xl">
-      {/* Glow backdrop */}
-      <div className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-[#792B91]/20 via-[#397FD0]/20 to-[#169F99]/20 blur-2xl opacity-70" />
-
-      {/* Main glass frame */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/40 bg-white/90 shadow-2xl backdrop-blur-xl">
-        {/* Top title bar */}
-        <div className="flex flex-wrap items-center justify-between border-b border-border bg-[#F5F5F8]/90 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-rose-400" />
-            <span className="h-3 w-3 rounded-full bg-amber-400" />
-            <span className="h-3 w-3 rounded-full bg-emerald-400" />
-            <span className="ml-3 font-mono text-xs font-semibold text-[#20243A]">
-              TSMS · Tanzania School Management Operating Environment
-            </span>
-          </div>
-          <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">
-            ● Live 2026 Academic Term
-          </span>
-        </div>
-
-        {/* View switcher tabs */}
-        <div className="flex border-b border-border bg-white px-4 pt-2 overflow-x-auto sm:px-6">
-          {TABS.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 border-b-2 px-4 py-3 text-xs font-bold transition whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "border-[#792B91] text-[#792B91]"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className="hidden sm:inline-block rounded bg-[#F5F5F8] px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                {tab.id.toUpperCase()}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        {/* Content body */}
-        <div className="p-5 sm:p-7 bg-[#F5F5F8]/40">
-          {activeTab === "admin" && (
-            <div className="space-y-6">
-              {/* Quick stats banner */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Enrolled Students
-                  </span>
-                  <p className="mt-1 text-2xl font-extrabold text-[#20243A]">1,280</p>
-                  <span className="text-[11px] font-medium text-emerald-600">↑ 14% vs 2025</span>
-                </div>
-                <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Daily Attendance
-                  </span>
-                  <p className="mt-1 text-2xl font-extrabold text-[#169F99]">96.4%</p>
-                  <span className="text-[11px] font-medium text-muted-foreground">1,234 Present today</span>
-                </div>
-                <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Fee Ingestion Rate
-                  </span>
-                  <p className="mt-1 text-2xl font-extrabold text-[#397FD0]">88.2%</p>
-                  <span className="text-[11px] font-medium text-emerald-600">TZS 241M cleared</span>
-                </div>
-                <div className="rounded-xl border border-border bg-white p-4 shadow-sm">
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Active Faculty
-                  </span>
-                  <p className="mt-1 text-2xl font-extrabold text-[#792B91]">48</p>
-                  <span className="text-[11px] font-medium text-muted-foreground">100% Rostered</span>
-                </div>
-              </div>
-
-              {/* Live activity split */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between border-b border-border pb-3">
-                    <h5 className="font-semibold text-sm text-[#20243A]">Academic Divisions (Form 4 Pre-Mock)</h5>
-                    <span className="font-mono text-xs text-[#792B91]">NECTA Scale</span>
-                  </div>
-                  <div className="mt-4 space-y-2.5">
-                    {[
-                      { div: "Division I", count: "48 Candidates", pct: "38%", color: "bg-[#792B91]" },
-                      { div: "Division II", count: "42 Candidates", pct: "33%", color: "bg-[#397FD0]" },
-                      { div: "Division III", count: "26 Candidates", pct: "20%", color: "bg-[#169F99]" },
-                      { div: "Division IV", count: "10 Candidates", pct: "8%", color: "bg-amber-500" },
-                    ].map((row) => (
-                      <div key={row.div} className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-foreground">{row.div}</span>
-                        <div className="flex items-center gap-3 w-1/2">
-                          <div className="h-2 w-full rounded-full bg-slate-100">
-                            <div className={`h-2 rounded-full ${row.color}`} style={{ width: row.pct }} />
-                          </div>
-                          <span className="font-mono text-[11px] text-muted-foreground w-8 text-right">{row.pct}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between border-b border-border pb-3">
-                    <h5 className="font-semibold text-sm text-[#20243A]">Immediate Administrative Actions</h5>
-                    <span className="font-mono text-xs text-emerald-600">Automated</span>
-                  </div>
-                  <div className="mt-4 space-y-3">
-                    <div className="flex items-start gap-3 rounded-lg bg-emerald-50/60 p-2.5 text-xs text-emerald-900 border border-emerald-100">
-                      <span className="font-bold text-emerald-600 mt-0.5">✓</span>
-                      <div>
-                        <p className="font-semibold">Morning absence SMS completed</p>
-                        <p className="text-[11px] text-emerald-700">46 guardian SMS alerts dispatched across Dar es Salaam</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3 rounded-lg bg-blue-50/60 p-2.5 text-xs text-blue-900 border border-blue-100">
-                      <span className="font-bold text-blue-600 mt-0.5">✓</span>
-                      <div>
-                        <p className="font-semibold">Bank reconciliation sync</p>
-                        <p className="text-[11px] text-blue-700">18 deposits matched via CRDB GePG gateway (TZS 7,420,000)</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3 rounded-lg bg-purple-50/60 p-2.5 text-xs text-purple-900 border border-purple-100">
-                      <span className="font-bold text-[#792B91] mt-0.5">✓</span>
-                      <div>
-                        <p className="font-semibold">Term report cards compiled</p>
-                        <p className="text-[11px] text-purple-700">Standard 7 terminal report cards ready for batch PDF download</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === "attendance" && (
-            <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-                <div>
-                  <h5 className="font-bold text-base text-[#20243A]">Form 3B Daily Roll Call</h5>
-                  <p className="text-xs text-muted-foreground">Class Teacher: Mwl. Emmanuel Ndunguru · 42 Students</p>
-                </div>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
-                  39 Present · 3 Absent
-                </span>
-              </div>
-              <div className="mt-4 divide-y divide-border text-xs">
-                {[
-                  { no: "TSMS/2026/0114", name: "Neema J. Mwakalinga", status: "Present", time: "07:22 AM" },
-                  { no: "TSMS/2026/0115", name: "Baraka S. Mushi", status: "Present", time: "07:18 AM" },
-                  { no: "TSMS/2026/0116", name: "Amina H. Kileo", status: "Absent", sms: "Guardian Notified (+255 754...)" },
-                  { no: "TSMS/2026/0117", name: "Joseph M. Nyerere", status: "Present", time: "07:30 AM" },
-                ].map((st) => (
-                  <div key={st.no} className="flex items-center justify-between py-2.5">
-                    <div>
-                      <span className="font-semibold text-foreground">{st.name}</span>
-                      <span className="ml-2 font-mono text-[10px] text-muted-foreground">{st.no}</span>
-                    </div>
-                    <div>
-                      {st.status === "Present" ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700 border border-emerald-200">
-                          ✓ Present ({st.time})
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded bg-rose-50 px-2 py-0.5 font-medium text-rose-700 border border-rose-200">
-                          ✕ {st.sms}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {activeTab === "finance" && (
-            <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <div>
-                  <h5 className="font-bold text-base text-[#20243A]">Bursar Control Number Portal</h5>
-                  <p className="text-xs text-muted-foreground">Automated fee reconciliation for School Year 2026</p>
-                </div>
-                <span className="font-mono text-xs text-[#169F99] font-semibold">Active GePG Matcher</span>
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-lg bg-[#F5F5F8] p-3 text-center">
-                  <span className="font-mono text-[10px] text-muted-foreground uppercase">Expected Fees</span>
-                  <p className="text-lg font-bold text-[#20243A]">TZS 284,500,000</p>
-                </div>
-                <div className="rounded-lg bg-emerald-50 p-3 text-center border border-emerald-100">
-                  <span className="font-mono text-[10px] text-emerald-700 uppercase">Received to Bank</span>
-                  <p className="text-lg font-bold text-emerald-700">TZS 258,895,000</p>
-                </div>
-                <div className="rounded-lg bg-purple-50 p-3 text-center border border-purple-100">
-                  <span className="font-mono text-[10px] text-[#792B91] uppercase">Receipts Issued</span>
-                  <p className="text-lg font-bold text-[#792B91]">1,180 PDFs</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === "parent" && (
-            <div className="rounded-xl border border-border bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <div>
-                  <h5 className="font-bold text-base text-[#20243A]">Mzazi Portal · Student Academic File</h5>
-                  <p className="text-xs text-muted-foreground">Learner: Baraka S. Mushi (Form 3B)</p>
-                </div>
-                <span className="rounded bg-[#397FD0]/10 px-2.5 py-1 font-mono text-xs font-semibold text-[#397FD0]">
-                  Term Average: 84% (Position 3/42)
-                </span>
-              </div>
-              <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-border p-3">
-                  <span className="font-mono text-[10px] uppercase text-muted-foreground">Tuition Fee Standing</span>
-                  <p className="text-base font-bold text-emerald-700 mt-1">Paid in Full (Receipt #0981)</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Control Number: 99120260481</p>
-                </div>
-                <div className="rounded-lg border border-border p-3">
-                  <span className="font-mono text-[10px] uppercase text-muted-foreground">Termly Attendance Record</span>
-                  <p className="text-base font-bold text-[#20243A] mt-1">98.5% (64 of 65 Days)</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Only 1 verified sick leave day</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+    <div className="rounded-[1.5rem] border border-white/10 bg-white p-3 shadow-[0_32px_90px_-55px_rgba(0,0,0,.8)] sm:p-5 lg:p-6">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-1">
+        <p className="text-xs font-semibold text-[#20243A]">Choose a product area</p>
+        <p className="text-[10px] font-medium text-slate-400">Illustrative interface · sample content</p>
+      </div>
+      <div
+        role="tablist"
+        aria-label="Shule product areas"
+        className="mb-4 flex gap-1.5 overflow-x-auto border-b border-slate-200 pb-3"
+        onKeyDown={handleKeyDown}
+      >
+        {VIEWS.map((view) => (
+          <button
+            id={`shule-tab-${view.id}`}
+            key={view.id}
+            type="button"
+            role="tab"
+            aria-selected={activeId === view.id}
+            aria-controls="shule-product-panel"
+            tabIndex={activeId === view.id ? 0 : -1}
+            onClick={() => setActiveId(view.id)}
+            className={`shrink-0 rounded-lg px-3 py-2 text-[11px] font-semibold transition-colors sm:px-3.5 ${
+              activeId === view.id
+                ? "bg-[#792B91] text-white"
+                : "bg-[#f5f5f8] text-slate-600 hover:bg-[#eeeaf1] hover:text-[#20243A]"
+            }`}
+          >
+            {view.label}
+          </button>
+        ))}
+      </div>
+      <div id="shule-product-panel" role="tabpanel" aria-labelledby={`shule-tab-${activeId}`}>
+        <PreviewWindow view={activeView} />
       </div>
     </div>
   );
